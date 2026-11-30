@@ -26,6 +26,7 @@ type testEnv struct {
 	remote        *fakeRemoteAccess
 	listener      *fakeListener
 	publicIP      *fakePublicIPLookup
+	localAccess   *fakeLocalAccess
 	audit         *fakeAuditLog
 	server        *Server
 }
@@ -47,6 +48,7 @@ func newTestEnv(t *testing.T) *testEnv {
 		remote:        newFakeRemoteAccess(),
 		listener:      &fakeListener{},
 		publicIP:      &fakePublicIPLookup{settings: domain.DefaultPublicIPLookup()},
+		localAccess:   &fakeLocalAccess{settings: domain.DefaultLocalAccess()},
 		audit:         &fakeAuditLog{},
 	}
 	env.server = New(Deps{
@@ -70,6 +72,7 @@ func newTestEnv(t *testing.T) *testEnv {
 		RemoteAccess:         env.remote,
 		RemoteAccessListener: env.listener,
 		PublicIPLookup:       env.publicIP,
+		LocalAccess:          env.localAccess,
 		Audit:                env.audit,
 	}, Options{Now: func() time.Time { return testNow }, Heartbeat: 20 * time.Millisecond})
 	return env

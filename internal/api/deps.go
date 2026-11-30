@@ -55,6 +55,9 @@ type LoginClient struct {
 // Auth manages the admin account and sessions.
 type Auth interface {
 	SetupRequired() bool
+	// AdminUsername returns the admin account's username, if one exists. It
+	// names the user of a request let through on a trusted LAN (SPEC §8.3).
+	AdminUsername() (username string, ok bool)
 	// Setup fails with domain.ErrSetupAlreadyDone or a
 	// *domain.ValidationError.
 	Setup(username, password string) error
@@ -202,6 +205,15 @@ type RemoteAccessSettings interface {
 type PublicIPLookupSettings interface {
 	PublicIPLookup() domain.PublicIPLookup
 	SetPublicIPLookup(settings domain.PublicIPLookup) error
+}
+
+// LocalAccessSettings persists the local-access setting (SPEC §8.3):
+// whether a trusted LAN range may reach the UI without signing in.
+// *store.Store implements it. SetLocalAccess fails with a
+// *domain.ValidationError.
+type LocalAccessSettings interface {
+	LocalAccess() domain.LocalAccess
+	SetLocalAccess(settings domain.LocalAccess) error
 }
 
 // AuditLog keeps the audit log of sign-ins and security events (SPEC

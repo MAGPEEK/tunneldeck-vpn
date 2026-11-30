@@ -159,6 +159,18 @@ func migrateSettingsV4ToV5(doc map[string]json.RawMessage) error {
 	return setJSON(doc, "publicIpLookup", publicIPLookupV5{Enabled: true, URL: "https://api.ipify.org"})
 }
 
+// localAccessV6 is the localAccess object of settings.json version 6.
+type localAccessV6 struct {
+	SkipLogin      bool   `json:"skipLogin"`
+	TrustedNetwork string `json:"trustedNetwork"`
+}
+
+// migrateSettingsV5ToV6 adds the local-access setting (SPEC §8.3), off, so
+// existing installations keep requiring a login on every listener.
+func migrateSettingsV5ToV6(doc map[string]json.RawMessage) error {
+	return setJSON(doc, "localAccess", localAccessV6{})
+}
+
 func setJSON(object map[string]json.RawMessage, key string, value any) error {
 	raw, err := json.Marshal(value)
 	if err != nil {

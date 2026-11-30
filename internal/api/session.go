@@ -13,6 +13,10 @@ type sessionResponse struct {
 	// RememberAvailable tells the UI to offer "stay signed in": only on the
 	// LAN HTTP listener, never on the HTTPS listener (SPEC §8, §8.1).
 	RememberAvailable bool `json:"rememberAvailable"`
+	// LANTrusted is true when this request is authenticated only because it
+	// comes from the trusted LAN (SPEC §8.3): there is no session to end, so
+	// the UI hides "sign out".
+	LANTrusted bool `json:"lanTrusted"`
 }
 
 type credentialsRequest struct {
@@ -28,11 +32,18 @@ type loginRequest struct {
 
 func (s *Server) getSession(w http.ResponseWriter, r *http.Request) {
 	username, authenticated := s.deps.Auth.Authenticate(s.deps.Cookies.Token(r))
+	lanTrusted := false
+	if !authenticated {
+		if trusted, ok := s.lanTrusted(r); ok {
+			username, authenticated, lanTrusted = trusted, true, true
+		}
+	}
 	writeJSON(w, http.StatusOK, sessionResponse{
 		SetupRequired:     s.deps.Auth.SetupRequired(),
 		Authenticated:     authenticated,
 		Username:          username,
 		RememberAvailable: rememberAvailable(r),
+		LANTrusted:        lanTrusted,
 	})
 }
 

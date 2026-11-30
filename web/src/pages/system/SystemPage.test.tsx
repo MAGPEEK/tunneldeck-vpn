@@ -36,12 +36,15 @@ const REMOTE = {
 
 const LOOKUP = { enabled: true, url: 'https://api.ipify.org' };
 
+const LOCAL_ACCESS = { skipLogin: false, trustedNetwork: '' };
+
 function routes(overrides: MockRoutes = {}): MockRoutes {
   return {
     'GET /api/session': { body: SIGNED_IN },
     'GET /api/system': { body: SYSTEM },
     'GET /api/remote-access': { body: REMOTE },
     'GET /api/public-ip-lookup': { body: LOOKUP },
+    'GET /api/local-access': { body: LOCAL_ACCESS },
     ...overrides,
   };
 }
@@ -54,6 +57,12 @@ async function lookupCard(): Promise<HTMLElement> {
 
 async function remoteCard(): Promise<HTMLElement> {
   return (await screen.findByRole('heading', { name: 'Remote access' })).closest(
+    'section',
+  ) as HTMLElement;
+}
+
+async function localAccessCard(): Promise<HTMLElement> {
+  return (await screen.findByRole('heading', { name: 'Access from the local network' })).closest(
     'section',
   ) as HTMLElement;
 }
@@ -334,6 +343,77 @@ describe('SystemPage', () => {
         ),
       ).toBeInTheDocument();
       expect(within(card).getByLabelText('Service URL')).toHaveAttribute('aria-invalid', 'true');
+    });
+  });
+
+  describe('local access', () => {
+    it('shows the setting off with the security note', async () => {
+      renderApp(routes(), '/system');
+      const card = await localAccessCard();
+      expect(
+        await within(card).findByRole('checkbox', {
+          name: 'Allow the trusted address without signing in',
+        }),
+      ).not.toBeChecked();
+      expect(within(card).getByLabelText('Trusted IP address or range')).toHaveValue('');
+      expect(
+        within(card).getByText(/Remote access over HTTPS always requires a login/),
+      ).toBeInTheDocument();
+    });
+
+    it('saves the switch and the trusted address', async () => {
+      const saved = { skipLogin: true, trustedNetwork: '192.168.2.50' };
+      const { fetchMock } = renderApp(
+        routes({ 'PUT /api/local-access': { body: saved } }),
+        '/system',
+      );
+      const card = await localAccessCard();
+      fireEvent.click(
+        await within(card).findByRole('checkbox', {
+          name: 'Allow the trusted address without signing in',
+        }),
+      );
+      fireEvent.change(within(card).getByLabelText('Trusted IP address or range'), {
+        target: { value: saved.trustedNetwork },
+      });
+      fireEvent.click(within(card).getByRole('button', { name: 'Save changes' }));
+
+      expect(
+        await within(card).findByText('Access from the local network saved.'),
+      ).toBeInTheDocument();
+      const call = fetchMock.mock.calls.find(
+        ([url, init]) => url === '/api/local-access' && init?.method === 'PUT',
+      );
+      expect(JSON.parse(String(call?.[1]?.body))).toEqual(saved);
+    });
+
+    it('shows the translated field error of a public address', async () => {
+      renderApp(
+        routes({
+          'PUT /api/local-access': problem(422, 'validation_failed', 'invalid', {
+            fields: { trustedNetwork: 'must be a private LAN address' },
+            fieldCodes: { trustedNetwork: { code: 'local_access_network_not_private' } },
+          }),
+        }),
+        '/system',
+      );
+      const card = await localAccessCard();
+      fireEvent.click(
+        await within(card).findByRole('checkbox', {
+          name: 'Allow the trusted address without signing in',
+        }),
+      );
+      fireEvent.change(within(card).getByLabelText('Trusted IP address or range'), {
+        target: { value: '8.8.8.8' },
+      });
+      fireEvent.click(within(card).getByRole('button', { name: 'Save changes' }));
+      expect(
+        await within(card).findByText('Must be a private LAN address, never a public address.'),
+      ).toBeInTheDocument();
+      expect(within(card).getByLabelText('Trusted IP address or range')).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      );
     });
   });
 

@@ -818,6 +818,16 @@
     "save": "Änderungen speichern",
     "saved": "Erkennung der öffentlichen IP gespeichert."
   },
+  "localAccess": {
+    "title": "Zugang aus dem lokalen Netz",
+    "description": "Normalerweise verlangt TunnelDeck-VPN auf jedem Zugang eine Anmeldung. Hier können Sie eine feste lokale IP-Adresse (oder einen Bereich) festlegen, von der aus die Oberfläche im LAN ohne Benutzername und Passwort erreichbar ist.",
+    "enable": "Von der vertrauten Adresse ohne Anmeldung zulassen",
+    "network": "Vertraute IP-Adresse oder Bereich",
+    "networkHint": "Eine feste IP wie 192.168.2.50 oder ein Bereich wie 192.168.2.0/24. Nur private Netze sind erlaubt.",
+    "security": "Gilt ausschließlich im lokalen Netz (HTTP). Der Fernzugriff über HTTPS verlangt immer eine Anmeldung, unabhängig von dieser Einstellung.",
+    "save": "Änderungen speichern",
+    "saved": "Zugang aus dem lokalen Netz gespeichert."
+  },
   "fieldError": {
     "required": "Erforderlich.",
     "too_long": "Höchstens {{max}} Zeichen.",
@@ -913,6 +923,9 @@
     "public_ip_url_invalid": "Geben Sie eine vollständige http- oder https-Adresse ein, z. B. https://api.ipify.org.",
     "url_credentials_not_allowed": "Darf keinen Benutzernamen und kein Passwort enthalten.",
     "public_ip_url_internal": "Darf nicht auf eine Adresse auf diesem Host oder in Ihrem Netzwerk zeigen.",
+    "local_access_network_required": "Geben Sie eine IP-Adresse oder einen Bereich an, wenn die Anmeldung übersprungen wird.",
+    "local_access_network_invalid": "Geben Sie eine IP-Adresse wie 192.168.2.50 oder einen Bereich wie 192.168.2.0/24 ein.",
+    "local_access_network_not_private": "Muss eine private LAN-Adresse sein, niemals eine öffentliche Adresse.",
     "number_between": "Geben Sie eine ganze Zahl von {{min}} bis {{max}} ein.",
     "wireguard_key_invalid": "Muss ein WireGuard-Schlüssel sein: 44 Zeichen Base64, wie wg genkey ihn ausgibt.",
     "wireguard_peer_is_self": "Geben Sie den öffentlichen Schlüssel des Servers ein, nicht den dieses Profils.",

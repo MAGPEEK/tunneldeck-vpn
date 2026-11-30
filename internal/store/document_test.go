@@ -46,8 +46,8 @@ func TestOpenRejectsBadFiles(t *testing.T) {
 		{"wrong field type", ProfilesFileName, `{"schemaVersion":1,"profiles":{}}`, []string{ProfilesFileName, "corrupted"}, nil},
 		{"unsupported language", SettingsFileName, `{"schemaVersion":1,"language":"fr"}`, []string{SettingsFileName, "language"}, nil},
 		{
-			"newer settings", SettingsFileName, `{"schemaVersion":6}`,
-			[]string{SettingsFileName, "version 6", "up to 5"}, errSchemaTooNew,
+			"newer settings", SettingsFileName, `{"schemaVersion":7}`,
+			[]string{SettingsFileName, "version 7", "up to 6"}, errSchemaTooNew,
 		},
 		{
 			"newer profiles", ProfilesFileName, `{"schemaVersion":7,"profiles":[]}`,
@@ -111,6 +111,7 @@ func TestMigrationHook(t *testing.T) {
 		2: migrateSettingsV2ToV3,
 		3: migrateSettingsV3ToV4,
 		4: migrateSettingsV4ToV5,
+		5: migrateSettingsV5ToV6,
 	}
 	s, err := open(dir, newCipher(t, 1), deps)
 	if err != nil {
@@ -130,8 +131,8 @@ func TestMigrationHook(t *testing.T) {
 	if err := json.Unmarshal(readFile(t, dir, SettingsFileName), &written); err != nil {
 		t.Fatal(err)
 	}
-	if string(written[schemaVersionKey]) != "5" {
-		t.Fatalf("written schemaVersion = %s, want 5", written[schemaVersionKey])
+	if string(written[schemaVersionKey]) != "6" {
+		t.Fatalf("written schemaVersion = %s, want 6", written[schemaVersionKey])
 	}
 }
 

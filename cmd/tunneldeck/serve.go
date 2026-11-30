@@ -255,6 +255,7 @@ func (a *app) apiDeps(registry *vpn.Registry) api.Deps {
 		},
 		RemoteAccess: a.store, RemoteAccessListener: a.remote,
 		PublicIPLookup: a.store,
+		LocalAccess:    a.store,
 		Audit:          a.audit,
 	}
 }

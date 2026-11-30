@@ -8,18 +8,21 @@ export const SIGNED_IN = {
   authenticated: true,
   username: 'admin',
   rememberAvailable: true,
+  lanTrusted: false,
 };
 export const SIGNED_OUT = {
   setupRequired: false,
   authenticated: false,
   username: '',
   rememberAvailable: true,
+  lanTrusted: false,
 };
 export const NEEDS_SETUP = {
   setupRequired: true,
   authenticated: false,
   username: '',
   rememberAvailable: true,
+  lanTrusted: false,
 };
 
 export function renderApp(routes: MockRoutes, path = '/') {

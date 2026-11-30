@@ -33,6 +33,8 @@ type Deps struct {
 
 	PublicIPLookup PublicIPLookupSettings
 
+	LocalAccess LocalAccessSettings
+
 	Audit AuditLog
 }
 
@@ -148,6 +150,9 @@ func (s *Server) routes() {
 
 	s.private("GET /api/public-ip-lookup", s.getPublicIPLookup)
 	s.private("PUT /api/public-ip-lookup", s.putPublicIPLookup)
+
+	s.private("GET /api/local-access", s.getLocalAccess)
+	s.private("PUT /api/local-access", s.putLocalAccess)
 
 	s.private("GET /api/audit", s.getAudit)
 

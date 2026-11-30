@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { Button } from '../components/Button';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
-import { useLogout } from '../session/useSession';
+import { useLogout, useSession } from '../session/useSession';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import styles from './AppShell.module.css';
 
@@ -31,7 +31,12 @@ function navLinkClass({ isActive }: { isActive: boolean }): string | undefined {
 
 function SignOutButton() {
   const { t } = useTranslation();
+  const session = useSession();
   const logout = useLogout();
+  // A trusted-LAN visitor has no session to end, so sign-out would do nothing.
+  if (session.data?.lanTrusted) {
+    return null;
+  }
   return (
     <Button
       variant="ghost"

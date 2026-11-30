@@ -149,6 +149,15 @@ func (s *Service) SetupRequired() bool {
 	return !exists
 }
 
+// AdminUsername returns the admin account's username, if one exists.
+func (s *Service) AdminUsername() (string, bool) {
+	account, exists := s.store.AdminAccount()
+	if !exists {
+		return "", false
+	}
+	return account.Username, true
+}
+
 // Setup creates the admin account. It fails with domain.ErrSetupAlreadyDone
 // when an account exists and with a *domain.ValidationError (fields
 // "username", "password") for invalid credentials.

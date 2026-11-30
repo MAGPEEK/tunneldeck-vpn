@@ -55,6 +55,15 @@ func (a *fakeAuth) SetupRequired() bool {
 	return !a.setupDone
 }
 
+func (a *fakeAuth) AdminUsername() (string, bool) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if !a.setupDone {
+		return "", false
+	}
+	return testUser, true
+}
+
 func (a *fakeAuth) Setup(_, password string) error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -675,6 +684,29 @@ func (f *fakePublicIPLookup) PublicIPLookup() domain.PublicIPLookup {
 }
 
 func (f *fakePublicIPLookup) SetPublicIPLookup(settings domain.PublicIPLookup) error {
+	if err := settings.Validate(); err != nil {
+		return err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.settings = settings
+	return nil
+}
+
+// fakeLocalAccess is an in-memory local-access setting that validates like
+// the store.
+type fakeLocalAccess struct {
+	mu       sync.Mutex
+	settings domain.LocalAccess
+}
+
+func (f *fakeLocalAccess) LocalAccess() domain.LocalAccess {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.settings
+}
+
+func (f *fakeLocalAccess) SetLocalAccess(settings domain.LocalAccess) error {
 	if err := settings.Validate(); err != nil {
 		return err
 	}

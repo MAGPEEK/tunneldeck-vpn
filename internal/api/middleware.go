@@ -99,17 +99,36 @@ func originMatches(r *http.Request) bool {
 
 type sessionUserKey struct{}
 
-// requireSession answers 401 unless the request carries a valid session;
+// requireSession answers 401 unless the request carries a valid session or
+// arrives from a trusted LAN that may skip the login (SPEC §8.3);
 // sessionUser returns the signed-in username in the handler.
 func (s *Server) requireSession(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		username, ok := s.deps.Auth.Authenticate(s.deps.Cookies.Token(r))
 		if !ok {
-			writeProblem(w, newProblem(http.StatusUnauthorized, CodeUnauthenticated, "Sign in first."))
-			return
+			trusted, trustedOK := s.lanTrusted(r)
+			if !trustedOK {
+				writeProblem(w, newProblem(http.StatusUnauthorized, CodeUnauthenticated, "Sign in first."))
+				return
+			}
+			username = trusted
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), sessionUserKey{}, username)))
 	})
+}
+
+// lanTrusted reports whether r may skip the login because it reaches the LAN
+// listener from the trusted range (SPEC §8.3), and the admin username to act
+// as. It is always false on the remote HTTPS listener and until the admin
+// account is set up.
+func (s *Server) lanTrusted(r *http.Request) (username string, ok bool) {
+	if isSecureListener(r) {
+		return "", false
+	}
+	if !s.deps.LocalAccess.LocalAccess().Trusts(clientIP(r)) {
+		return "", false
+	}
+	return s.deps.Auth.AdminUsername()
 }
 
 // sessionUser is the username of the session requireSession checked.

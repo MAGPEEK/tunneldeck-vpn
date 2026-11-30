@@ -10,6 +10,7 @@ import {
 } from '../api/connection';
 import { getFirewall, getFirewallDevices } from '../api/firewall';
 import { getDrivers, getProfile, getProfiles } from '../api/profiles';
+import { getLocalAccess } from '../api/localAccess';
 import { getPublicIpLookup } from '../api/publicIpLookup';
 import { queryKeys } from '../api/queryKeys';
 import { getRemoteAccess } from '../api/remoteAccess';
@@ -57,6 +58,10 @@ export function useRemoteAccess() {
 
 export function usePublicIpLookup() {
   return useQuery({ queryKey: queryKeys.publicIpLookup, queryFn: getPublicIpLookup });
+}
+
+export function useLocalAccess() {
+  return useQuery({ queryKey: queryKeys.localAccess, queryFn: getLocalAccess });
 }
 
 /** Pages of the audit log, newest first; each next page continues below the last entry. */

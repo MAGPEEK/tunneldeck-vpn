@@ -6,6 +6,8 @@ export interface Session {
   username: string;
   /** "Stay signed in" is offered: only on the LAN HTTP listener, never over remote HTTPS. */
   rememberAvailable: boolean;
+  /** Authenticated only because the request comes from the trusted LAN; there is no session to end. */
+  lanTrusted: boolean;
 }
 
 export interface Credentials {

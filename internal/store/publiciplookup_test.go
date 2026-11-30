@@ -74,7 +74,7 @@ func TestSetPublicIPLookup(t *testing.T) {
 		t.Fatalf("setting after a rejected change = %+v", got)
 	}
 	written := writtenSettings(t, dir)
-	if string(written[schemaVersionKey]) != "5" || !strings.Contains(string(written["publicIpLookup"]), "ifconfig.me") {
+	if string(written[schemaVersionKey]) != "6" || !strings.Contains(string(written["publicIpLookup"]), "ifconfig.me") {
 		t.Fatalf("written settings = %s", readFile(t, dir, SettingsFileName))
 	}
 }

@@ -22,6 +22,8 @@ type settingsDocument struct {
 	RememberedSessions []domain.RememberedSession `json:"rememberedSessions"`
 	// PublicIPLookup is the public IP detection (schema 5).
 	PublicIPLookup domain.PublicIPLookup `json:"publicIpLookup"`
+	// LocalAccess lets a trusted LAN range skip the login (schema 6).
+	LocalAccess domain.LocalAccess `json:"localAccess"`
 }
 
 // firewallRecord is the firewall as settings.json stores it.
@@ -69,6 +71,7 @@ func defaultSettings() settingsDocument {
 
 		RememberedSessions: []domain.RememberedSession{},
 		PublicIPLookup:     domain.DefaultPublicIPLookup(),
+		LocalAccess:        domain.DefaultLocalAccess(),
 	}
 }
 
@@ -108,6 +111,9 @@ func (s *Store) loadSettings() error {
 	}
 	if err := doc.PublicIPLookup.Validate(); err != nil {
 		return fmt.Errorf("%s is corrupted: publicIpLookup: %w", SettingsFileName, err)
+	}
+	if err := doc.LocalAccess.Validate(); err != nil {
+		return fmt.Errorf("%s is corrupted: localAccess: %w", SettingsFileName, err)
 	}
 	s.settings = doc.clone()
 	return nil

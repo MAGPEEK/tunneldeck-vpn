@@ -121,6 +121,12 @@ describe('session routing', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith('/api/logout', expect.anything());
   });
+
+  it('hides sign-out for a trusted-LAN visitor with no session to end', async () => {
+    renderApp({ 'GET /api/session': { body: { ...SIGNED_IN, lanTrusted: true } } });
+    await screen.findByRole('heading', { level: 1, name: 'Dashboard' });
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+  });
 });
 
 describe('shell preferences', () => {

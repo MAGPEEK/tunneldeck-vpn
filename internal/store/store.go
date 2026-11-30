@@ -13,8 +13,9 @@ const (
 
 	// settingsSchemaVersion 2 replaced hostAccessRules by firewall, 3 made
 	// rule destinations plain addresses (SPEC §16.3), 4 added
-	// rememberedSessions (SPEC §8), 5 added publicIpLookup (SPEC §6.1).
-	settingsSchemaVersion = 5
+	// rememberedSessions (SPEC §8), 5 added publicIpLookup (SPEC §6.1), 6
+	// added localAccess (SPEC §8.3).
+	settingsSchemaVersion = 6
 	profilesSchemaVersion = 1
 )
 

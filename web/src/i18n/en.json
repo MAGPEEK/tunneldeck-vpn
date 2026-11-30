@@ -818,6 +818,16 @@
     "save": "Save changes",
     "saved": "Public IP detection saved."
   },
+  "localAccess": {
+    "title": "Access from the local network",
+    "description": "Normally TunnelDeck-VPN requires a login on every listener. Here you can set a fixed local IP address (or range) from which the UI is reachable on the LAN without a username and password.",
+    "enable": "Allow the trusted address without signing in",
+    "network": "Trusted IP address or range",
+    "networkHint": "A fixed IP such as 192.168.2.50 or a range such as 192.168.2.0/24. Only private networks are allowed.",
+    "security": "Applies on the local network (HTTP) only. Remote access over HTTPS always requires a login, whatever this setting is.",
+    "save": "Save changes",
+    "saved": "Access from the local network saved."
+  },
   "fieldError": {
     "required": "Required.",
     "too_long": "At most {{max}} characters.",
@@ -913,6 +923,9 @@
     "public_ip_url_invalid": "Enter an absolute http or https URL, e.g. https://api.ipify.org.",
     "url_credentials_not_allowed": "Must not contain a user name or password.",
     "public_ip_url_internal": "Must not point to an address on this host or inside your network.",
+    "local_access_network_required": "Enter an IP address or range when the login is skipped.",
+    "local_access_network_invalid": "Enter an IP address such as 192.168.2.50 or a range such as 192.168.2.0/24.",
+    "local_access_network_not_private": "Must be a private LAN address, never a public address.",
     "number_between": "Enter a whole number from {{min}} to {{max}}.",
     "wireguard_key_invalid": "Must be a WireGuard key: 44 characters of base64, as wg genkey prints it.",
     "wireguard_peer_is_self": "Enter the server's public key, not the one of this profile.",

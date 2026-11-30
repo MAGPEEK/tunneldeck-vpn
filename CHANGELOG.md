@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-11-30
+
+### Added
+
+- Local access without login (SPEC §8.3): a new System page card "Access from the local network" lets you name one fixed LAN address — a single IP such as `192.168.2.50` or a range such as `192.168.2.0/24` — that may reach the UI over the local network without a username and password. Off by default. Only private ranges are accepted; a public address is refused. Remote access over HTTPS always requires a login, whatever this setting is, and the LAN bypass is never reached there. The sign-out button is hidden for a trusted-LAN visitor, since there is no session to end. New setting `localAccess` in `settings.json` (schema 6); API `GET/PUT /api/local-access`.
+
 ## [0.4.5] - 2026-11-27
 
 ### Changed

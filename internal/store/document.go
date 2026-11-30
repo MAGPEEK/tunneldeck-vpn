@@ -27,6 +27,7 @@ type migrations map[int]migration
 var (
 	settingsMigrations = migrations{
 		1: migrateSettingsV1ToV2, 2: migrateSettingsV2ToV3, 3: migrateSettingsV3ToV4, 4: migrateSettingsV4ToV5,
+		5: migrateSettingsV5ToV6,
 	}
 	profilesMigrations = migrations{}
 )

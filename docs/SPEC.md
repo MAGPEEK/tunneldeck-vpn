@@ -158,6 +158,15 @@ API: `GET /api/audit?limit=1..500 (default 50)&before=<id>&filter=failures|secur
 
 UI: System page card "Sign-ins" / "Anmeldungen": table time (server time zone, like the other times), event (pill coloured by severity, green for sign-in, "(N×)" for counts), IP, access (LAN / Remote); radio filter all / only failed sign-ins / only security events; "Show older entries" loads the next page; a red banner "N blocked attempts in the last 24 hours" when `recentWarnings` > 0; a yellow notice for `newRemoteSignIn`. Help section `sign-ins`.
 
+### 8.3 Local access without login (owner-approved 2026-11-29, 0.4.6)
+
+Off by default. Setting `localAccess { skipLogin bool, trustedNetwork string }` in `settings.json` (schema 6). When `skipLogin` is on, a request on the **LAN HTTP listener** whose peer address (never a forwarding header) lies in `trustedNetwork` is served without a session: the UI is reachable from that address without a username and password, acting as the admin account. The option exists because a home LAN is often already trusted and the daily login there is friction.
+
+- `trustedNetwork` is a single IP address (`192.168.2.50`, taken as a `/32`) or a CIDR range (`192.168.2.0/24`). It is **required** when `skipLogin` is on and must be a private range — loopback, link-local, RFC 1918 / ULA, or carrier-grade NAT. A public address or the default route (`0.0.0.0/0`) is rejected, so the login can never be skipped for the open internet.
+- **The remote HTTPS listener (§8.1) always requires a login**, whatever the client address and whatever this setting is. The bypass is gated on the LAN listener and is never reached on the HTTPS one. CSRF rules (§8), security headers (§8) and the rate limit (§8) still apply to the LAN listener unchanged; only the session requirement is lifted for the trusted range.
+- The bypass needs an existing admin account: until setup is done, the UI still shows setup. `GET /api/session` reports `authenticated: true` with the admin `username` and `lanTrusted: true` for a trusted-LAN request; the UI then hides "Sign out" (there is no session to end).
+- API: `GET/PUT /api/local-access` → `{ skipLogin, trustedNetwork }`; an invalid or non-private network is a `422 validation_failed` on field `trustedNetwork`. UI: System page card "Access from the local network" / "Zugang aus dem lokalen Netz" with a warning that remote access over HTTPS still requires a login.
+
 ## 9. HTTP API
 
 JSON; errors as RFC 9457 problem details (`Content-Type: application/problem+json`): `{ "type": "about:blank", "title": "...", "status": 400, "detail": "...", "code": "validation_failed", "fields": { "name": "..." } }` — `code` (stable machine-readable string) and `fields` are extension members. Validation problems also carry `fieldCodes`, an extension member with a stable code and optional string params per field, e.g. `{ "rules[0].destinationPort": { "code": "port_range_too_long", "params": { "max": "1000" } } }`; the UI translates known codes (`fieldError.<code>`) and shows the English `fields` message for any other field. 429 responses carry `Retry-After` (seconds).
@@ -180,6 +189,7 @@ JSON; errors as RFC 9457 problem details (`Content-Type: application/problem+jso
 | GET | `/api/system` | Version, self-check results, UI listen address |
 | GET/PUT | `/api/public-ip-lookup` | Public IP detection setting `{ enabled, url }` (§6.1); PUT validates (422 with `fieldCodes`) and applies to a connected tunnel at once |
 | GET | `/api/audit` | Audit log of sign-ins and security events, newest first (§8.2): `limit`, `before`, `filter` |
+| GET/PUT | `/api/local-access` | Local access without login (§8.3): `skipLogin`, `trustedNetwork` |
 
 ## 10. Configuration (environment)
 
