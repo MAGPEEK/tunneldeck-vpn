@@ -63,7 +63,6 @@ function LocalAccessForm({ saved }: { saved: LocalAccess }) {
       <Field
         label={t('localAccess.network')}
         type="text"
-        inputMode="numeric"
         spellCheck={false}
         autoComplete="off"
         value={draft.trustedNetwork}
