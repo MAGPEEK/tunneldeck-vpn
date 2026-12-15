@@ -3,7 +3,7 @@
 services:
   tunneldeck:
     build: .
-    image: magpeek/tunneldeck-vpn:0.4.6
+    image: magpeek/tunneldeck-vpn:0.4.7
     container_name: tunneldeck
     network_mode: host
     cap_add:

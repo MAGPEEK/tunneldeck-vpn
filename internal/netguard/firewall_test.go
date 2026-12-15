@@ -662,7 +662,9 @@ func TestRemoveFirewall(t *testing.T) {
 				"-D POSTROUTING -j TUNNELDECK-POSTROUTING",
 				"-F TUNNELDECK-POSTROUTING",
 				"-X TUNNELDECK-POSTROUTING",
-			), prefixed(legacy, "-F TUNNELDECK-LIMIT", "-X TUNNELDECK-LIMIT")),
+			), prefixed(legacy, "-F TUNNELDECK-LIMIT", "-X TUNNELDECK-LIMIT"),
+				prefixed(manglePrefix, "-S PREROUTING", "-D PREROUTING -j TUNNELDECK-MANGLE-PRE",
+					"-F TUNNELDECK-MANGLE-PRE", "-X TUNNELDECK-MANGLE-PRE")),
 		},
 		{
 			name: "already absent",
@@ -676,7 +678,8 @@ func TestRemoveFirewall(t *testing.T) {
 			want: slices.Concat(detectLegacy,
 				prefixed(legacy, "-S INPUT", "-F TUNNELDECK-INPUT", "-S FORWARD", "-F TUNNELDECK-FORWARD"),
 				prefixed(natPrefix, "-S PREROUTING", "-F TUNNELDECK-PREROUTING", "-S POSTROUTING", "-F TUNNELDECK-POSTROUTING"),
-				prefixed(legacy, "-F TUNNELDECK-LIMIT")),
+				prefixed(legacy, "-F TUNNELDECK-LIMIT"),
+				prefixed(manglePrefix, "-S PREROUTING", "-F TUNNELDECK-MANGLE-PRE", "-X TUNNELDECK-MANGLE-PRE")),
 		},
 	}
 	for _, tt := range tests {

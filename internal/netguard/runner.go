@@ -51,7 +51,9 @@ type ExecRunner struct{}
 // Run executes name with args and returns its standard output.
 func (ExecRunner) Run(ctx context.Context, name string, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, name, args...)
-	cmd.Env = append(os.Environ(), "LC_ALL=C")
+	// Only PATH (to find helpers) and a fixed locale for stable messages;
+	// never TunnelDeck's own environment, which carries TUNNELDECK_SECRET_KEY.
+	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "LC_ALL=C"}
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr

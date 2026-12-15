@@ -38,6 +38,8 @@ func TestPublicIPLookupValidate(t *testing.T) {
 		{name: "private 192.168", settings: PublicIPLookup{URL: "http://192.168.1.1/ip"}, wantCode: "public_ip_url_internal"},
 		{name: "private v6 ula", settings: PublicIPLookup{URL: "http://[fc00::1]/ip"}, wantCode: "public_ip_url_internal"},
 		{name: "cgnat", settings: PublicIPLookup{URL: "http://100.64.0.1/ip"}, wantCode: "public_ip_url_internal"},
+		{name: "unspecified v4", settings: PublicIPLookup{URL: "http://0.0.0.0:8194/ip"}, wantCode: "public_ip_url_internal"},
+		{name: "unspecified v6", settings: PublicIPLookup{URL: "http://[::]/ip"}, wantCode: "public_ip_url_internal"},
 		{name: "ipv4-mapped loopback", settings: PublicIPLookup{URL: "http://[::ffff:127.0.0.1]/ip"}, wantCode: "public_ip_url_internal"},
 	}
 	for _, tt := range tests {

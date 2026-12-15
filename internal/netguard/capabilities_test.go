@@ -334,10 +334,13 @@ func TestProbeWithoutCONNMARK(t *testing.T) {
 			if err := g.RemoveFirewall(context.Background()); err != nil {
 				t.Fatalf("RemoveFirewall: %v", err)
 			}
-			for _, call := range f.takeCalls() {
-				if strings.Contains(call, "mangle") {
-					t.Errorf("removal without CONNMARK ran %q", call)
-				}
+			// Removal cleans the mangle chain even without CONNMARK, so a
+			// chain left by an earlier CONNMARK-capable process on the same
+			// kernel is not orphaned (SPEC §19).
+			if !slices.ContainsFunc(f.takeCalls(), func(c string) bool {
+				return strings.Contains(c, "TUNNELDECK-MANGLE-PRE")
+			}) {
+				t.Error("removal did not clean the mangle chain")
 			}
 		})
 	}

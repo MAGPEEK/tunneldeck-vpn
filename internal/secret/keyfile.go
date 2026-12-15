@@ -98,5 +98,11 @@ func writeFileAtomic(path string, data []byte) (err error) {
 	if err = os.Rename(tmp.Name(), path); err != nil {
 		return fmt.Errorf("rename temp file: %w", err)
 	}
+	// Best-effort: flush the directory so the rename survives a power loss.
+	// Syncing a directory is not portable (Windows rejects it).
+	if dir, derr := os.Open(filepath.Dir(path)); derr == nil {
+		_ = dir.Sync()
+		_ = dir.Close()
+	}
 	return nil
 }

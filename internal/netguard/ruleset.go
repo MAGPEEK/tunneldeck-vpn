@@ -295,7 +295,8 @@ func (r parsedRule) isOutboundAccept() bool {
 func (r parsedRule) withTag(rule []string) []string { return tagged(ruleTagPrefix+r.ID, rule) }
 
 // inputContent drops TCP to the web UI port before anything else, so no
-// rule, not even one for every port, can open it to the tunnel.
+// rule, not even one for every port, can open it to the tunnel, and accepts
+// the remote-access port before the host rules so none can shadow it.
 func inputContent(p options, rules []parsedRule, reserved hostPorts) [][]string {
 	var out [][]string
 	if reserved.ui != 0 {
@@ -306,6 +307,12 @@ func inputContent(p options, rules []parsedRule, reserved hostPorts) [][]string 
 	}
 	out = append(out, fixedRule(fixedEstablished, ctRule(ctEstablished, "ACCEPT")))
 	out = append(out, floodRules(p, nil, "in")...)
+	// Accept the remote-access lifeline (SPEC §8.1) before the user's host
+	// rules, so no rule can shadow it; the UI-port DROP above is protected
+	// the same way by coming first.
+	if reserved.remoteAccess != 0 {
+		out = append(out, fixedRule(fixedRemoteAccess, tcpPortRule(reserved.remoteAccess, "ACCEPT")))
+	}
 	for _, rule := range rules {
 		if !rule.isHostRule() {
 			continue
@@ -315,9 +322,6 @@ func inputContent(p options, rules []parsedRule, reserved hostPorts) [][]string 
 				icmpMatch(rule), prefixMatch("-s", rule.source))
 			out = append(out, rule.withTag(append(match, actionTarget(rule.EffectiveAction(), proto, p.reject)...)))
 		}
-	}
-	if reserved.remoteAccess != 0 {
-		out = append(out, fixedRule(fixedRemoteAccess, tcpPortRule(reserved.remoteAccess, "ACCEPT")))
 	}
 	return append(out, []string{"-j", "DROP"})
 }

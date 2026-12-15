@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"tunneldeck/internal/domain"
@@ -14,8 +15,9 @@ const remotePort = 8443
 const remoteAccept = "-p tcp --dport 8443 -m comment --comment tdfixed:remote-access -j ACCEPT"
 
 // remoteInput is TUNNELDECK-INPUT of testFirewall with the remote-access
-// accept before the DROP.
-var remoteInput = slices.Concat(testInput[:len(testInput)-1], []string{remoteAccept, dropAll})
+// accept right after the established rule (index 2), before the host rules,
+// where no rule can shadow it.
+var remoteInput = slices.Insert(slices.Clone(testInput), 2, remoteAccept)
 
 func installedGuard(t *testing.T, f *fakeRunner) *Guard {
 	t.Helper()
@@ -150,6 +152,41 @@ func TestRemoveFirewallForgetsTheInstallation(t *testing.T) {
 	}
 	if calls := f.takeCalls(); len(calls) != 0 {
 		t.Fatalf("commands after the firewall was removed: %v", calls)
+	}
+}
+
+// TestRemoteAccessPortIsNotShadowedByAHostDropRule guards the lifeline: a
+// host rule that drops all TCP to the host must not precede the remote-access
+// accept, or a reconnect would lock the admin out (SPEC §8.1).
+func TestRemoteAccessPortIsNotShadowedByAHostDropRule(t *testing.T) {
+	f := newFakeRunner()
+	g := newLegacyGuard(f)
+	if err := g.SetRemoteAccessPort(context.Background(), remotePort); err != nil {
+		t.Fatalf("SetRemoteAccessPort: %v", err)
+	}
+	drop := changed(hostRule(domain.ProtocolTCP, domain.PortRange{}), func(r *domain.FirewallRule) {
+		r.ID, r.Action = "block", domain.ActionDrop
+	})
+	scriptFresh(f)
+	if err := g.InstallFirewall(context.Background(), rulesOnly(drop), uiPort); err != nil {
+		t.Fatalf("install: %v", err)
+	}
+	accept, blockDrop := -1, -1
+	for i, call := range f.takeCalls() {
+		switch {
+		case accept < 0 && strings.Contains(call, "tdfixed:remote-access"):
+			accept = i
+		case blockDrop < 0 && strings.Contains(call, "tdrule:block"):
+			blockDrop = i
+		}
+	}
+	switch {
+	case accept < 0:
+		t.Fatal("remote-access accept was not installed")
+	case blockDrop < 0:
+		t.Fatal("the host drop rule was not installed")
+	case accept > blockDrop:
+		t.Errorf("remote-access accept (call %d) comes after the host drop rule (call %d)", accept, blockDrop)
 	}
 }
 

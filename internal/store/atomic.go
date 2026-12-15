@@ -14,6 +14,9 @@ type fileSystem interface {
 	CreateTemp(dir, pattern string) (tempFile, error)
 	Rename(oldPath, newPath string) error
 	Remove(name string) error
+	// SyncDir flushes a directory's entries so a prior rename survives a
+	// power loss. Best-effort: not every platform allows it.
+	SyncDir(dir string) error
 }
 
 // tempFile is the part of *os.File used by writeFileAtomic.
@@ -31,6 +34,18 @@ func (osFileSystem) ReadFile(name string) ([]byte, error)         { return os.Re
 func (osFileSystem) MkdirAll(path string, perm os.FileMode) error { return os.MkdirAll(path, perm) }
 func (osFileSystem) Rename(oldPath, newPath string) error         { return os.Rename(oldPath, newPath) }
 func (osFileSystem) Remove(name string) error                     { return os.Remove(name) }
+
+// SyncDir fsyncs the directory so a rename into it is durable. Opening or
+// syncing a directory is not portable (Windows rejects it); the caller
+// treats the result as best-effort.
+func (osFileSystem) SyncDir(dir string) error {
+	d, err := os.Open(dir)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = d.Close() }()
+	return d.Sync()
+}
 
 // CreateTemp creates the file with mode 0600, as os.CreateTemp guarantees.
 func (osFileSystem) CreateTemp(dir, pattern string) (tempFile, error) {
@@ -57,6 +72,7 @@ func writeFileAtomic(fsys fileSystem, path string, data []byte) (err error) {
 	if err = fsys.Rename(tmp.Name(), path); err != nil {
 		return fmt.Errorf("rename temp file: %w", err)
 	}
+	_ = fsys.SyncDir(filepath.Dir(path)) // best-effort durability of the rename
 	return nil
 }
 

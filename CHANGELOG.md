@@ -4,7 +4,18 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
-## [0.4.6] - 2026-11-30
+## [0.4.7] - 2026-12-15
+
+### Security
+
+- The OpenVPN child process no longer inherits TunnelDeck's own environment, so the master key (`TUNNELDECK_SECRET_KEY`) is kept out of `/proc/<pid>/environ` and any core dump of `openvpn` (SPEC §10). The `ip`/`iptables` helper commands are likewise started with only `PATH` and a fixed locale. The IPsec driver already did this.
+- The public-IP lookup URL now also rejects the unspecified address (`0.0.0.0`, `::`), which the system routes to loopback, closing a small SSRF gap in the config-time guard (SPEC §6.1).
+
+### Fixed
+
+- The remote-access port is now accepted before the user's host firewall rules, so a host "drop" rule (for example one blocking all inbound TCP to the device) can no longer shadow it and lock the admin out of remote access after a reconnect (SPEC §8.1).
+- Removing the firewall now always cleans up the `TUNNELDECK-MANGLE-PRE` chain, so one left behind by an earlier process is no longer orphaned (SPEC §19).
+- Settings, profile and key-file writes now flush the containing directory after the atomic rename, so the latest write survives a power loss on common Linux file systems.
 
 ### Added
 

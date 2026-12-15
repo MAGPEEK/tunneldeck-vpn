@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 
 	"tunneldeck/internal/domain"
 )
@@ -168,21 +169,24 @@ func (g *Guard) syncInstalledPolicy(ctx context.Context, lan []lanAddress) error
 }
 
 // RemoveFirewall deletes every jump to the four chains, then the chains,
-// TUNNELDECK-LIMIT, which their lines may reach, and, while the kernel can
-// mark replies, TUNNELDECK-MANGLE-PRE. Objects that are already absent are
-// skipped.
+// TUNNELDECK-LIMIT, which their lines may reach, and TUNNELDECK-MANGLE-PRE.
+// Objects that are already absent are skipped.
 func (g *Guard) RemoveFirewall(ctx context.Context) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	g.installed = nil
-	specs := append(allChainSpecs(nil), limitSpec)
-	if g.replyRouting() == replyByMark {
-		specs = append(specs, mangleSpec)
-	}
-	for _, spec := range specs {
+	for _, spec := range append(allChainSpecs(nil), limitSpec) {
 		if err := g.removeChainAndJumps(ctx, spec); err != nil {
 			return fmt.Errorf("remove firewall: %w", err)
 		}
+	}
+	// Clean the mangle chain unconditionally, not only when this process
+	// routes replies by mark: an earlier process may have created it on the
+	// same kernel and this one may never have probed capabilities. Best-
+	// effort, because a kernel without the mangle table cannot hold the
+	// chain anyway and teardown must not fail over cosmetic leftover state.
+	if err := g.removeChainAndJumps(ctx, mangleSpec); err != nil {
+		slog.Warn("netguard: could not remove the mangle chain", "error", err)
 	}
 	return nil
 }

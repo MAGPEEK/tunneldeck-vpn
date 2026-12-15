@@ -53,6 +53,10 @@ func (execStarter) Start(name string, args ...string) (Process, error) {
 		return nil, fmt.Errorf("start %s: create output pipe: %w", name, err)
 	}
 	cmd := exec.Command(name, args...)
+	// Empty, never nil: a nil Env would pass on TunnelDeck's own environment,
+	// including TUNNELDECK_SECRET_KEY (SPEC §10). openvpn is driven by its
+	// --config file and the management socket and needs no inherited variable.
+	cmd.Env = []string{}
 	cmd.Stdout = writer
 	cmd.Stderr = writer
 	configureCommand(cmd)

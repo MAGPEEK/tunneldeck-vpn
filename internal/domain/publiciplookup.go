@@ -62,7 +62,8 @@ var cgnatPrefix = netip.MustParsePrefix("100.64.0.0/10")
 
 // isInternalIPLiteral reports whether host is an IP address literal in a
 // range that must never be the public-IP lookup target (SSRF, SPEC §6.1):
-// loopback (127.0.0.0/8, ::1), link-local (169.254.0.0/16 incl. the
+// loopback (127.0.0.0/8, ::1), unspecified (0.0.0.0, ::, which connect()
+// routes to loopback), link-local (169.254.0.0/16 incl. the
 // 169.254.169.254 metadata address, fe80::/10), private (10/8, 172.16/12,
 // 192.168/16, fc00::/7) or carrier-grade NAT (100.64.0.0/10). A host name
 // (not an IP literal) is allowed; it is resolved by the host resolver at
@@ -74,6 +75,7 @@ func isInternalIPLiteral(host string) bool {
 	}
 	addr = addr.Unmap()
 	return addr.IsLoopback() ||
+		addr.IsUnspecified() ||
 		addr.IsLinkLocalUnicast() ||
 		addr.IsPrivate() ||
 		cgnatPrefix.Contains(addr)
