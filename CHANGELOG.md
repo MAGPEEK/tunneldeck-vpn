@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.4.8] - 2026-12-15
+
+### Fixed
+
+- The OpenVPN child process now keeps `PATH` in its environment (only `PATH`, still no `TUNNELDECK_SECRET_KEY`). Without it, an OpenVPN build that resolves the `ip`/`ifconfig` helpers via `PATH` could fail to configure the tunnel interface after the 0.4.7 environment change. Mirrors the `ip`/`iptables` helper calls in netguard.
+
 ## [0.4.7] - 2026-12-15
 
 ### Security
